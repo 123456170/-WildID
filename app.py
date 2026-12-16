@@ -100,7 +100,7 @@ html { scrollbar-color:#c79136 #0b120e; scrollbar-width:thin; }
   radial-gradient(900px 480px at 8% -6%, rgba(246,183,60,.10), transparent 60%),
   radial-gradient(820px 520px at 102% 108%, rgba(83,216,224,.07), transparent 60%),
   linear-gradient(180deg,#0c130f 0%, #0b120e 55%, #0a100d 100%); color:#e9e4d6; }
-#MainMenu, footer, [data-testid="stToolbar"] { visibility:hidden; height:0; }
+#MainMenu, footer { visibility:hidden; height:0; }
 header[data-testid="stHeader"] { background:transparent; }
 .block-container { padding-top:1.1rem; padding-bottom:3rem; max-width:1440px; }
 section[data-testid="stSidebar"] { background:#0d1511; border-right:1px solid #2c3b31; width:330px; }
@@ -1763,6 +1763,22 @@ with tabs[5]:
             adf = pd.DataFrame([{k: c.get(k, "") for k in ("title", "license", "artist", "url")} for c in world["credits"]])
             st.download_button("⬇ Photo attribution (CSV)", adf.to_csv(index=False),
                                "wildid_photo_attribution.csv", "text/csv", use_container_width=True)
+        html('<div class="sec-title">Share</div>')
+        _pop = pop_estimate(world, sim)
+        _est = (f"N̂ ≈ {_pop['nhat']:.0f} (95% CI {_pop['lo']:.0f}–{_pop['hi']:.0f}, naive count {_pop['naive']})"
+                if _pop["valid"] else f"{len(sim['gallery'])} individuals identified so far")
+        share_url = st.text_input("App link (optional)", key="share_url", placeholder="https://your-app.streamlit.app")
+        share_text = (f"WildID CV-13 · {world['meta']['label']} @ {world['meta']['reserve']}: {_est} "
+                      f"from {sim['idx']} camera-trap frames · seed {world['seed']} · config #{cfg_hash}")
+        if share_url.strip():
+            share_text += f" · {share_url.strip()}"
+        st.code(share_text, language=None)
+        q = urllib.parse.quote(share_text)
+        s1, s2, s3, s4 = st.columns(4)
+        s1.link_button("✉ Email", f"mailto:?subject={urllib.parse.quote('WildID run summary')}&body={q}", use_container_width=True)
+        s2.link_button("𝕏 Post", f"https://twitter.com/intent/tweet?text={q}", use_container_width=True)
+        s3.link_button("💼 LinkedIn", "https://www.linkedin.com/feed/?shareActive=true&text=" + q, use_container_width=True)
+        s4.link_button("💬 WhatsApp", f"https://wa.me/?text={q}", use_container_width=True)
         html(f'<div class="wid-note">reproducibility · seed {world["seed"]} · config #{cfg_hash} · embeddings content-addressed · world gen {world["gen_s"]:.1f}s</div>')
         with st.expander("🧾 Model card & ethics"):
             html("""<div class="wid-note" style="line-height:1.9">
